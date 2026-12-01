@@ -100,6 +100,15 @@ jobs:
           authToken: '${{ secrets.CACHIX }}'
           extraPullNames: ros, devenv
 
+      # nix-ros-overlay master builds. Added after cachix-action so it is not overridden.
+      - name: Add nix-ros-overlay binary cache
+        run: |
+          mkdir -p ~/.config/nix
+          cat >> ~/.config/nix/nix.conf <<EOF
+          extra-substituters = https://attic.iid.ciirc.cvut.cz/ros
+          extra-trusted-public-keys = ros:JR95vUYsShSqfA1VTYoFt1Nz6uXasm5QrcOsGry9f6Q=
+          EOF
+
       - name: Build dev shell
         run: nix build .#devShells.${{ matrix.system }}.default --impure --accept-flake-config
 
