@@ -11,6 +11,16 @@ let
   };
 
   ros = pkgs.rosPackages.jazzy;
+
+  isX86 = pkgs.stdenv.hostPlatform.isx86_64;
+
+  # Graphics wrapper. On x86_64, nixGL auto-detects the NVIDIA driver from
+  # /proc/driver/nvidia/version (falls back to Mesa). nixGL can only fetch
+  # x86_64 NVIDIA drivers, so on aarch64 (Jetson, ARM boards) we always use Mesa.
+  nixgl = if isX86
+    then pkgs.nixgl.auto.nixGLDefault
+    else pkgs.nixgl.nixGLCommon pkgs.nixgl.nixGLIntel;
+
   mrs = pkgs.mrsCustomPkgs;
 
   # These packages won't be part of the shell, but their dependencies will.
@@ -71,7 +81,7 @@ in
     pkgs.rxvt-unicode-unwrapped.terminfo
 
     pkgs.colcon
-    pkgs.nixgl.auto.nixGLDefault
+    nixgl
 
     pkgs.opencv
     pkgs.asio
@@ -97,10 +107,12 @@ in
     export QT_QPA_PLATFORM=xcb
     export QT_X11_NO_MITSHM=1
 
+  '' + pkgs.lib.optionalString isX86 ''
     # for nvidia+integrated hybrid systems
     export __NV_PRIME_RENDER_OFFLOAD=1
     export __GLX_VENDOR_LIBRARY_NAME=nvidia
     export __VK_LAYER_NV_optimus=NVIDIA_only
+  '' + ''
 
     if command -v nixGL &> /dev/null; then
       echo "WARNING: Globally injecting host graphics drivers into shell..."

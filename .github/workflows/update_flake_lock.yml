@@ -1,0 +1,129 @@
+name: update_flake_lock
+
+# Bumps the nix-mrs-overlay input (and nixpkgs / nix-ros-overlay, which follow it)
+# whenever the overlay's CI finishes a successful build and pushes it to cachix.
+# Before committing the new flake.lock, the dev shell is built for every supported
+# architecture and pushed to cachix, so users never compile anything locally.
+
+on:
+  repository_dispatch:
+    types: [ overlay-updated ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+env:
+  NIXPKGS_ALLOW_UNFREE: 1
+
+jobs:
+
+  # ==========================================
+  # 1. LOCK: Update flake.lock and artifact it
+  # ==========================================
+  update_lock:
+    runs-on: ubuntu-24.04
+    outputs:
+      skip: ${{ steps.check.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          determinate: false
+
+      - name: Update nix-mrs-overlay input
+        run: nix flake update nix-mrs-overlay
+
+      # Only pin the overlay commit that CI built. If master moved on since,
+      # skip: the newer commit's CI run will trigger another update.
+      - name: Check locked revision
+        id: check
+        env:
+          EXPECTED_REV: ${{ github.event.client_payload.rev }}
+        run: |
+          locked=$(jq -r '.nodes."nix-mrs-overlay".locked.rev' flake.lock)
+          echo "locked nix-mrs-overlay: $locked"
+          if [ -n "$EXPECTED_REV" ] && [ "$locked" != "$EXPECTED_REV" ]; then
+            echo "overlay master ($locked) != CI-built rev ($EXPECTED_REV), skipping"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload flake.lock
+        uses: actions/upload-artifact@v4
+        with:
+          name: flake-lock
+          path: flake.lock
+          retention-days: 1
+          overwrite: true
+
+  # ==========================================
+  # 2. BUILD: Dev shell for every architecture, push to cachix
+  # ==========================================
+  build_shell:
+    needs: update_lock
+    if: needs.update_lock.outputs.skip != 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            system: x86_64-linux
+          - os: ubuntu-24.04-arm
+            system: aarch64-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download flake.lock
+        uses: actions/download-artifact@v4
+        with:
+          name: flake-lock
+          path: .
+
+      # Nix flakes only see committed files
+      - name: Locally commit flake.lock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "ctu-mrs@github.com"
+          git add flake.lock
+          git commit -m "update flake.lock" || echo "nothing to commit"
+
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          determinate: false
+
+      - uses: cachix/cachix-action@v15
+        with:
+          name: ctu-mrs
+          authToken: '${{ secrets.CACHIX }}'
+          extraPullNames: ros, devenv
+
+      - name: Build dev shell
+        run: nix build .#devShells.${{ matrix.system }}.default --impure --accept-flake-config
+
+  # ==========================================
+  # 3. PUBLISH: Commit flake.lock only if all architectures built
+  # ==========================================
+  commit_lock:
+    needs: build_shell
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: "write"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download flake.lock
+        uses: actions/download-artifact@v4
+        with:
+          name: flake-lock
+          path: .
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "ctu-mrs@github.com"
+          git add flake.lock
+          git commit -m "update nix-mrs-overlay in flake.lock [skip actions]" || { echo "nothing to commit"; exit 0; }
+          git push
