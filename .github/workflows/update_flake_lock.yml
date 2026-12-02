@@ -27,7 +27,7 @@ jobs:
     outputs:
       skip: ${{ steps.check.outputs.skip }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: DeterminateSystems/nix-installer-action@main
         with:
@@ -51,7 +51,7 @@ jobs:
           fi
 
       - name: Upload flake.lock
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flake-lock
           path: flake.lock
@@ -74,10 +74,10 @@ jobs:
             system: aarch64-linux
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download flake.lock
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: flake-lock
           path: .
@@ -94,7 +94,7 @@ jobs:
         with:
           determinate: false
 
-      - uses: cachix/cachix-action@v15
+      - uses: cachix/cachix-action@v17
         with:
           name: ctu-mrs
           authToken: '${{ secrets.CACHIX }}'
@@ -121,10 +121,10 @@ jobs:
     permissions:
       contents: "write"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Download flake.lock
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: flake-lock
           path: .
