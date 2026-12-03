@@ -57,8 +57,8 @@ let
         ros.rmw-zenoh-cpp
         ros.rviz2
 
-        mrs.mrs_uav_core
         mrs.mrs_uav_px4_api
+        mrs.mrs_uav_system
 
       ] ++ extractedDependencies;
   };
