@@ -139,6 +139,16 @@ elif [[ -n "$BASH_VERSION" ]]; then
 fi
 ```
 
+## Stable vs. unstable MRS packages
+
+The shell uses the **stable** MRS UAV System (built from the `ros2_release` branches) by default.
+To switch to the **unstable** version (the `ros2` branches, with the newest changes), edit `devenv.nix`:
+
+```nix
+  # mrs = pkgs.mrsCustomPkgsStable;
+  mrs = pkgs.mrsCustomPkgsUnstable;
+```
+
 ## Updating the underlying overlays
 
 ```

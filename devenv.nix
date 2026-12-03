@@ -21,7 +21,11 @@ let
     then pkgs.nixgl.auto.nixGLDefault
     else pkgs.nixgl.nixGLCommon pkgs.nixgl.nixGLIntel;
 
-  mrs = pkgs.mrsCustomPkgs;
+  # MRS packages: the stable version (ros2_release branches) by default.
+  mrs = pkgs.mrsCustomPkgsStable;
+  # To use the unstable version (ros2 branches, newest changes) instead,
+  # comment out the line above and uncomment this one:
+  # mrs = pkgs.mrsCustomPkgsUnstable;
 
   # These packages won't be part of the shell, but their dependencies will.
   packagesToDevelop = [
