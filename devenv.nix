@@ -61,6 +61,10 @@ let
         ros.rmw-zenoh-cpp
         ros.rviz2
 
+        # rqt tools (rqt_reconfigure, rqt_image_view, rqt_plot, rqt_console, rqt_graph, ...)
+        ros.rqt-common-plugins
+        ros.rqt-tf-tree
+
         mrs.mrs_uav_px4_api
         mrs.mrs_uav_system
 

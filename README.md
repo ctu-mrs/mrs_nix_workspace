@@ -190,4 +190,3 @@ Stop it by running `./kill.sh` from inside the tmux session.
   ```
   Then kill the old session (`tmux -L mrs kill-server`) and start again from a new terminal.
 - **`tmux -L mrs ...` says `server exited unexpectedly`**: the session runs the nix tmux, the command used the system one. Run tmux commands from inside the nix shell.
-- **`No module named 'qt_gui_cpp'` when starting `rqt_reconfigure`**: only a warning, the C++ rqt plugin loader is not part of the environment. `rqt_reconfigure` works.
