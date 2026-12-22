@@ -282,11 +282,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797825722,
-        "narHash": "sha256-HXBxz0ConmRdmqZGH1UiS47jotHe9r2GJH5pDB1hEFo=",
+        "lastModified": 1797918566,
+        "narHash": "sha256-z5lWFBQPLqKTcPr9Wb3WWnzyNA47sYvcNd04HDN1OnM=",
         "owner": "ctu-mrs",
         "repo": "nix-mrs-overlay",
-        "rev": "be211fac0d2b9761c51ceafb5ac5df05f57c6732",
+        "rev": "cea9b9db2905125c7d481dab520c4e8d87200d75",
         "type": "github"
       },
       "original": {
